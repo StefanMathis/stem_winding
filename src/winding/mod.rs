@@ -966,7 +966,7 @@ pub trait Winding: Sync + Send + std::any::Any + DynClone + 'static {
     ///
     /// > If the winding is inserted into a magnetic [`Core`], the winding
     /// > reference axis is the core reference axis plus
-    /// > [`CoreExt::slot_middle_offset`], see also the image in the example
+    /// > [`CoreExt::first_slot_offset`], see also the image in the example
     /// > section.
     ///
     /// For a mechanical spatial order `ν`, there are `ν` equivalent positive

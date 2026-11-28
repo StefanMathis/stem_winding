@@ -524,7 +524,7 @@ impl Winding for ToothCoilWinding {
         // If the core is a linear core and the slot middle is at the start of
         // the core, force wrapping behavior (a rotary core wraps anyway).
         let wrapping = if let Some(lin_core) = core.lin() {
-            lin_core.slot_middle_offset() == 0.0
+            lin_core.first_slot_offset() == 0.0
         } else {
             false
         };
