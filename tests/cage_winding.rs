@@ -282,50 +282,53 @@ mod stem_core_tests {
             epsilon = 0.0001
         );
 
-        approxim::assert_abs_diff_eq!(
-            winding
-                .resistance(CoreRef::Rot(&core), NonZeroU16::MIN)
-                .eval(&[
-                    ThermodynamicTemperature::new::<degree_celsius>(20.0).into(),
-                    Frequency::new::<hertz>(0.0).into(),
-                ])
-                .get::<ohm>(),
-            8.51814834e-5,
-            epsilon = 1e-10
-        );
-        approxim::assert_abs_diff_eq!(
-            winding
-                .resistance(CoreRef::Rot(&core), NonZeroU16::MIN)
-                .eval(&[
-                    ThermodynamicTemperature::new::<degree_celsius>(20.0).into(),
-                    Frequency::new::<hertz>(50.0).into(),
-                ])
-                .get::<ohm>(),
-            8.6414995e-5,
-            epsilon = 1e-10
-        );
-        approxim::assert_abs_diff_eq!(
-            winding
-                .resistance(CoreRef::Rot(&core), NonZeroU16::MIN)
-                .eval(&[
-                    ThermodynamicTemperature::new::<degree_celsius>(20.0).into(),
-                    Frequency::new::<hertz>(200.0).into(),
-                ])
-                .get::<ohm>(),
-            10.38810492e-5,
-            epsilon = 1e-10
-        );
-        approxim::assert_abs_diff_eq!(
-            winding
-                .resistance(CoreRef::Rot(&core), NonZeroU16::MIN)
-                .eval(&[
-                    ThermodynamicTemperature::new::<degree_celsius>(120.0).into(),
-                    Frequency::new::<hertz>(0.0).into(),
-                ])
-                .get::<ohm>(),
-            11.8657806e-5,
-            epsilon = 1e-10
-        );
+        for phase in 0..(winding.phases().get()) {
+            let phase = NonZeroU16::new(phase + 1).expect("not zero");
+            approxim::assert_abs_diff_eq!(
+                winding
+                    .resistance(CoreRef::Rot(&core), phase)
+                    .eval(&[
+                        ThermodynamicTemperature::new::<degree_celsius>(20.0).into(),
+                        Frequency::new::<hertz>(0.0).into(),
+                    ])
+                    .get::<ohm>(),
+                8.51814834e-5,
+                epsilon = 1e-10
+            );
+            approxim::assert_abs_diff_eq!(
+                winding
+                    .resistance(CoreRef::Rot(&core), phase)
+                    .eval(&[
+                        ThermodynamicTemperature::new::<degree_celsius>(20.0).into(),
+                        Frequency::new::<hertz>(50.0).into(),
+                    ])
+                    .get::<ohm>(),
+                8.6414995e-5,
+                epsilon = 1e-10
+            );
+            approxim::assert_abs_diff_eq!(
+                winding
+                    .resistance(CoreRef::Rot(&core), phase)
+                    .eval(&[
+                        ThermodynamicTemperature::new::<degree_celsius>(20.0).into(),
+                        Frequency::new::<hertz>(200.0).into(),
+                    ])
+                    .get::<ohm>(),
+                10.38810492e-5,
+                epsilon = 1e-10
+            );
+            approxim::assert_abs_diff_eq!(
+                winding
+                    .resistance(CoreRef::Rot(&core), phase)
+                    .eval(&[
+                        ThermodynamicTemperature::new::<degree_celsius>(120.0).into(),
+                        Frequency::new::<hertz>(0.0).into(),
+                    ])
+                    .get::<ohm>(),
+                11.8657806e-5,
+                epsilon = 1e-10
+            );
+        }
 
         // Volume and mass of the winding
         approxim::assert_abs_diff_eq!(

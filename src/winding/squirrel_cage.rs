@@ -582,7 +582,7 @@ impl Winding for SquirrelCageWinding {
             core.winding_zone_at(
                 &self.coil_layout(),
                 Zone {
-                    slot: phase.get(),
+                    slot: phase.get() - 1,
                     layer: 0,
                 },
             )
