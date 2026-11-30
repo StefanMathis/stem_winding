@@ -388,8 +388,7 @@ pub trait Winding: Sync + Send + std::any::Any + DynClone + 'static {
 
     /// Returns a [`CoilProperties`] context for the [`Coil`] containing the
     /// specified [`Zone`]. The returned `CoilProperties` combines the coil with
-    /// this winding, the specified [`CoreRef`], and the supplied end-winding
-    /// half-turn length overrides.
+    /// this winding and the specified [`CoreRef`].
     ///
     /// These values are used by the physical-property calculations provided by
     /// [`CoilProperties`].
