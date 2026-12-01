@@ -356,13 +356,11 @@ impl CoilAssembly {
     /// .try_into()
     /// .expect("valid winding core");
     ///
-    /// let spatial_order = SpatialOrder::Electrical(1);
     /// let effective_air_gap = Length::new::<millimeter>(0.6);
     ///
     /// let coil_assembly = CoilAssembly::from_winding_and_core(
     ///     &winding,
     ///     core.as_core_ref(),
-    ///     spatial_order,
     ///     effective_air_gap
     /// );
     ///
@@ -371,13 +369,11 @@ impl CoilAssembly {
     ///     winding.inductance(
     ///         core.as_core_ref(),
     ///         NonZeroU16::MIN,
-    ///         spatial_order,
     ///         effective_air_gap
     ///     ).eval(&[]).get::<millihenry>(),
     ///     coil_assembly.inductance(
     ///         core.as_core_ref(),
     ///         NonZeroU16::MIN,
-    ///         spatial_order,
     ///         effective_air_gap
     ///     ).eval(&[]).get::<millihenry>(),
     ///     epsilon = 1e-6,
@@ -387,7 +383,6 @@ impl CoilAssembly {
     pub fn from_winding_and_core<W: Winding + ?Sized>(
         winding: &W,
         core: CoreRef<'_>,
-        spatial_order: SpatialOrder,
         effective_air_gap: Length,
     ) -> Self {
         let mut coil_assembly = CoilAssembly::from(winding);
@@ -407,19 +402,10 @@ impl CoilAssembly {
             let phase_data = &mut coil_assembly.phase_data[usize::from(idx)];
 
             phase_data.end_winding_leakage_inductance_override =
-                Some(winding.end_winding_leakage_inductance(
-                    core,
-                    phase,
-                    spatial_order,
-                    effective_air_gap,
-                ));
+                Some(winding.end_winding_leakage_inductance(core, phase, effective_air_gap));
 
-            phase_data.slot_leakage_inductance_override = Some(winding.slot_leakage_inductance(
-                core,
-                phase,
-                spatial_order,
-                effective_air_gap,
-            ));
+            phase_data.slot_leakage_inductance_override =
+                Some(winding.slot_leakage_inductance(core, phase, effective_air_gap));
 
             phase_data.resistance_override = Some(winding.resistance(core, phase));
         }
@@ -869,11 +855,9 @@ impl Winding for CoilAssembly {
         &self,
         core: CoreRef<'_>,
         phase: NonZeroU16,
-        spatial_order: SpatialOrder,
         effective_air_gap: Length,
     ) -> VarQuantity<Inductance> {
         let _ = core;
-        let _ = spatial_order;
         let _ = effective_air_gap;
 
         if let Some(inductance) = self
@@ -893,10 +877,8 @@ impl Winding for CoilAssembly {
         &self,
         core: CoreRef<'_>,
         phase: NonZeroU16,
-        spatial_order: SpatialOrder,
         effective_air_gap: Length,
     ) -> VarQuantity<Inductance> {
-        let _ = spatial_order;
         if let Some(inductance) = self
             .phase_data()
             .get(usize::from(phase.get()) - 1)

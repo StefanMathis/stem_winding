@@ -380,7 +380,6 @@ mod stem_core_tests {
                 .end_winding_leakage_inductance(
                     CoreRef::Rot(&core),
                     NonZeroU16::MIN,
-                    SpatialOrder::Electrical(1),
                     Default::default()
                 )
                 .eval(c)
@@ -390,12 +389,7 @@ mod stem_core_tests {
         );
         approxim::assert_abs_diff_eq!(
             winding
-                .air_gap_leakage_inductance(
-                    CoreRef::Rot(&core),
-                    NonZeroU16::MIN,
-                    SpatialOrder::Electrical(1),
-                    ag
-                )
+                .air_gap_leakage_inductance(CoreRef::Rot(&core), NonZeroU16::MIN, ag)
                 .eval(c)
                 .get::<henry>(),
             3.59059334e-7,
@@ -403,12 +397,7 @@ mod stem_core_tests {
         );
         approxim::assert_abs_diff_eq!(
             winding
-                .air_gap_inductance(
-                    CoreRef::Rot(&core),
-                    NonZeroU16::MIN,
-                    SpatialOrder::Electrical(1),
-                    ag
-                )
+                .air_gap_inductance(CoreRef::Rot(&core), NonZeroU16::MIN, ag)
                 .eval(c)
                 .get::<henry>(),
             2.153569e-5,
@@ -416,12 +405,7 @@ mod stem_core_tests {
         );
         approxim::assert_abs_diff_eq!(
             winding
-                .slot_leakage_inductance(
-                    CoreRef::Rot(&core),
-                    NonZeroU16::MIN,
-                    SpatialOrder::Electrical(1),
-                    ag,
-                )
+                .slot_leakage_inductance(CoreRef::Rot(&core), NonZeroU16::MIN, ag,)
                 .eval(c)
                 .get::<henry>(),
             1.826912e-7,
@@ -442,12 +426,7 @@ mod stem_core_tests {
         );
         approxim::assert_abs_diff_eq!(
             winding
-                .inductance(
-                    CoreRef::Rot(&core),
-                    NonZeroU16::MIN,
-                    SpatialOrder::Electrical(1),
-                    ag
-                )
+                .inductance(CoreRef::Rot(&core), NonZeroU16::MIN, ag)
                 .eval(c)
                 .get::<henry>(),
             2.174271e-5,
@@ -460,12 +439,7 @@ mod stem_core_tests {
         ];
         approxim::assert_abs_diff_eq!(
             winding
-                .slot_leakage_inductance(
-                    CoreRef::Rot(&core),
-                    NonZeroU16::MIN,
-                    SpatialOrder::Electrical(1),
-                    ag
-                )
+                .slot_leakage_inductance(CoreRef::Rot(&core), NonZeroU16::MIN, ag)
                 .eval(c)
                 .get::<henry>(),
             1.8247066e-7,

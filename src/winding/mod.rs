@@ -347,7 +347,7 @@ pub trait Winding: Sync + Send + std::any::Any + DynClone + 'static {
         }
     }
 
-    /// Returns the end winding leakage inductance for the specified phase.
+    /// Returns the end winding leakage inductance for the specified `phase`.
     ///
     /// End-winding leakage inductance describes the inductance associated with
     /// the leakage flux produced by the end-winding portions of the phase.
@@ -363,7 +363,7 @@ pub trait Winding: Sync + Send + std::any::Any + DynClone + 'static {
     /// windings as well as on surrounding ferromagnetic parts such as e.g.
     /// the machine housing.
     ///
-    /// The default implementation therefore returns zero. Winding types for
+    /// The default implementation therefore returns 0 H. Winding types for
     /// which an analytical approximation is available should override this
     /// method.
     ///
@@ -376,12 +376,10 @@ pub trait Winding: Sync + Send + std::any::Any + DynClone + 'static {
         &self,
         core: CoreRef<'_>,
         phase: NonZeroU16,
-        spatial_order: SpatialOrder,
         effective_air_gap: Length,
     ) -> VarQuantity<Inductance> {
         let _ = core;
         let _ = phase;
-        let _ = spatial_order;
         let _ = effective_air_gap;
         return Default::default();
     }
@@ -1779,7 +1777,7 @@ pub trait Winding: Sync + Send + std::any::Any + DynClone + 'static {
     /// - The stator and rotor cores have infinite permeability, so the
     ///   reluctance of the air gap dominates.
     ///
-    /// Under this assumption, the main inductance for the `spatial_order` can
+    /// Under these assumptions, the main inductance for the `spatial_order` can
     /// be calculated via [\[1\]](#main_inductance_1), eq. (4.3-5):
     ///
     /// `L_hν = μ0 * N_s² * k_w,ν² * l_ag * l_ax * m / (δ * ν² * p² * π²)`
@@ -1792,6 +1790,14 @@ pub trait Winding: Sync + Send + std::any::Any + DynClone + 'static {
     /// ([`CoreExt::air_gap_length`]), `l_ax` is the [`CoreExt::axial_length`],
     /// `δ` is the `effective_air_gap` and `p` is the number of
     /// [`pole_pairs`](Winding::pole_pairs).
+    ///
+    /// The `spatial_order` specifies the spatial order of the inducing magnetic
+    /// field, which is distributed along the air gap. The winding couples to
+    /// this field according to its spatial distribution, as described by the
+    /// effective winding factor. For fundamental-wave models, this parameter is
+    /// usually [`SpatialOrder::Electrical(1)`](SpatialOrder::Electrical). To
+    /// account for higher-order harmonics, the corresponding spatial order
+    /// must be specified. See also [`Winding::air_gap_inductance`].
     ///
     /// This inductance is used when calculating the
     /// [`air_gap_leakage_inductance`](Winding::air_gap_leakage_inductance). The
@@ -1854,10 +1860,10 @@ pub trait Winding: Sync + Send + std::any::Any + DynClone + 'static {
         &self,
         core: CoreRef<'_>,
         phase: NonZeroU16,
-        spatial_order: SpatialOrder,
         effective_air_gap: Length,
     ) -> VarQuantity<Inductance> {
-        let main_inductance = self.main_inductance(core, phase, spatial_order, effective_air_gap);
+        let main_inductance =
+            self.main_inductance(core, phase, SpatialOrder::Electrical(1), effective_air_gap);
         let leakage_factor = self.air_gap_leakage_factor(phase);
         return main_inductance * VarQuantity::from(leakage_factor);
     }
@@ -2002,7 +2008,6 @@ pub trait Winding: Sync + Send + std::any::Any + DynClone + 'static {
     ///     let calculated_inductance = winding.slot_leakage_inductance(
     ///         CoreRef::Rot(&core),
     ///         phase,
-    ///         SpatialOrder::Electrical(1),
     ///         air_gap,
     ///     ).eval(&[]);
     ///
@@ -2018,30 +2023,36 @@ pub trait Winding: Sync + Send + std::any::Any + DynClone + 'static {
         &self,
         core: CoreRef<'_>,
         phase: NonZeroU16,
-        spatial_order: SpatialOrder,
         effective_air_gap: Length,
     ) -> VarQuantity<Inductance> {
-        let _ = spatial_order;
         slot_leakage_inductance(self, core, phase, effective_air_gap)
     }
 
     /// Returns the total air-gap inductance.
     ///
-    /// This is the sum of [`Winding::main_inductance`] and
-    /// [`Winding::air_gap_leakage_inductance`].
+    /// This is the sum of the [`main_inductance`](Winding::main_inductance)s
+    /// (infinite) series of spatial orders of the field:
+    ///
+    /// `L_δ = Σ L_hν`
+    ///
+    /// However, a closed-form expression of this term can be derived from the
+    /// [`goerges_polygon`](Winding::goerges_polygon). The default
+    /// implementation of this method uses the
+    /// [`Winding::air_gap_leakage_factor`] to express the air gap inductance as
+    /// the sum of the [`main_inductance`](Winding::main_inductance) and
+    /// [`air_gap_leakage_inductance`](Winding::air_gap_leakage_inductance).
     #[cfg(feature = "stem_core")]
     fn air_gap_inductance(
         &self,
         core: CoreRef<'_>,
         phase: NonZeroU16,
-        spatial_order: SpatialOrder,
         effective_air_gap: Length,
     ) -> VarQuantity<Inductance> {
-        self.main_inductance(core, phase, spatial_order, effective_air_gap)
-            + self.air_gap_leakage_inductance(core, phase, spatial_order, effective_air_gap)
+        self.main_inductance(core, phase, SpatialOrder::Electrical(1), effective_air_gap)
+            + self.air_gap_leakage_inductance(core, phase, effective_air_gap)
     }
 
-    /// Returns the total phase leakage inductance for the given spatial order.
+    /// Returns the total phase leakage inductance.
     ///
     /// This is the sum of the [`Winding::air_gap_leakage_inductance`],
     /// [`Winding::end_winding_leakage_inductance`] and
@@ -2052,31 +2063,30 @@ pub trait Winding: Sync + Send + std::any::Any + DynClone + 'static {
         &self,
         core: CoreRef<'_>,
         phase: NonZeroU16,
-        spatial_order: SpatialOrder,
         effective_air_gap: Length,
     ) -> VarQuantity<Inductance> {
-        self.air_gap_leakage_inductance(core, phase, spatial_order, effective_air_gap)
-            + self.end_winding_leakage_inductance(core, phase, spatial_order, effective_air_gap)
-            + self.slot_leakage_inductance(core, phase, spatial_order, effective_air_gap)
+        self.air_gap_leakage_inductance(core, phase, effective_air_gap)
+            + self.end_winding_leakage_inductance(core, phase, effective_air_gap)
+            + self.slot_leakage_inductance(core, phase, effective_air_gap)
     }
 
-    /// Returns the total phase inductance for the given spatial order.
+    /// Returns the total phase inductance.
     ///
     /// This is the sum of the [`Winding::air_gap_inductance`],
     /// [`Winding::end_winding_leakage_inductance`] and
-    /// [`Winding::slot_leakage_inductance`]. See their respective documentation
-    /// for details on how each contribution is calculated.
+    /// [`Winding::slot_leakage_inductance`].See their
+    /// respective documentation for details on how each contribution is
+    /// calculated.
     #[cfg(feature = "stem_core")]
     fn inductance(
         &self,
         core: CoreRef<'_>,
         phase: NonZeroU16,
-        spatial_order: SpatialOrder,
         effective_air_gap: Length,
     ) -> VarQuantity<Inductance> {
-        self.air_gap_inductance(core, phase, spatial_order, effective_air_gap)
-            + self.end_winding_leakage_inductance(core, phase, spatial_order, effective_air_gap)
-            + self.slot_leakage_inductance(core, phase, spatial_order, effective_air_gap)
+        self.air_gap_inductance(core, phase, effective_air_gap)
+            + self.end_winding_leakage_inductance(core, phase, effective_air_gap)
+            + self.slot_leakage_inductance(core, phase, effective_air_gap)
     }
 
     /// Returns an iterator over all coils of the winding and their physical

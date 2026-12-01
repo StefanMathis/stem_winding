@@ -172,7 +172,6 @@ let air_gap = Length::new::<millimeter>(0.6);
 let slot_leakage_inductance = winding.slot_leakage_inductance(
     core.as_core_ref(),
     phase,
-    SpatialOrder::Electrical(1),
     air_gap,
 ).eval(&[]);
 assert_abs_diff_eq!(slot_leakage_inductance.get::<millihenry>(), 0.332, epsilon = 1e-3);
@@ -182,7 +181,6 @@ assert_abs_diff_eq!(slot_leakage_inductance.get::<millihenry>(), 0.332, epsilon 
 let inductance = winding.inductance(
     core.as_core_ref(),
     phase,
-    SpatialOrder::Electrical(1),
     air_gap,
 ).eval(&[]);
 assert_abs_diff_eq!(inductance.get::<millihenry>(), 7.652, epsilon = 1e-3);

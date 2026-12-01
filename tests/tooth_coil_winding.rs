@@ -941,7 +941,6 @@ mod stem_core_tests {
                     .slot_leakage_inductance(
                         CoreRef::Rot(&core),
                         phase,
-                        SpatialOrder::Electrical(1),
                         Length::new::<millimeter>(1.0)
                     )
                     .eval(&[])
@@ -980,7 +979,6 @@ mod stem_core_tests {
                     .slot_leakage_inductance(
                         CoreRef::Rot(&core),
                         phase,
-                        SpatialOrder::Electrical(1),
                         Length::new::<millimeter>(1.0),
                     )
                     .eval(&[])
@@ -991,12 +989,7 @@ mod stem_core_tests {
 
             assert_abs_diff_eq!(
                 winding
-                    .air_gap_leakage_inductance(
-                        CoreRef::Rot(&core),
-                        phase,
-                        SpatialOrder::Electrical(1),
-                        effective_air_gap,
-                    )
+                    .air_gap_leakage_inductance(CoreRef::Rot(&core), phase, effective_air_gap,)
                     .eval(&[])
                     .get::<henry>(),
                 0.0117851,
