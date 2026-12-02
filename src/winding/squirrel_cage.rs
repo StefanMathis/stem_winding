@@ -21,7 +21,7 @@ use stem_types::*;
 use stem_wire::prelude::*;
 
 use crate::{
-    coils::{Coil, Coils, HalfCoil},
+    coils::{Coil, CoilExt, Coils, HalfCoil},
     error::Error,
     winding::{Connection, Winding},
 };
@@ -364,6 +364,15 @@ impl SquirrelCageWinding {
     /// [`SquirrelCageWinding`] use the same wire by definition.
     pub fn wire(&self) -> &dyn Wire {
         &*self.wire
+    }
+
+    /// Sets a new [`Wire`] for all coils of `self` and returns the old one.
+    pub fn set_wire(&mut self, wire: Arc<dyn Wire>) -> Arc<dyn Wire> {
+        let old = std::mem::replace(&mut self.wire, wire.clone());
+        for coil in self.coils.iter_coils_mut() {
+            coil.set_wire(wire.clone());
+        }
+        old
     }
 
     /// Returns the coefficient used for the

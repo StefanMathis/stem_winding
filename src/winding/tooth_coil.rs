@@ -276,6 +276,15 @@ impl ToothCoilWinding {
         &*self.wire
     }
 
+    /// Sets a new [`Wire`] for all coils of `self` and returns the old one.
+    pub fn set_wire(&mut self, wire: Arc<dyn Wire>) -> Arc<dyn Wire> {
+        let old = std::mem::replace(&mut self.wire, wire.clone());
+        for coil in self.coils.iter_coils_mut() {
+            coil.set_wire(wire.clone());
+        }
+        old
+    }
+
     /// Returns the [`WindingTableConstructor`] used to create the
     /// [`WindingTable`] returned by the
     /// [`winding_table`](Winding::winding_table) method.

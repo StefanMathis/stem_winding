@@ -25,7 +25,7 @@ use crate::core_support::*;
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    coils::{Coil, Coils, FullCoil},
+    coils::{Coil, CoilExt, Coils, FullCoil},
     error::Error,
     winding::{Connection, Winding, base_winding_count_symmetric, hole_number},
     winding_table::{WindingTable, WindingTableConstructionError, WindingTableConstructor},
@@ -452,6 +452,15 @@ impl QuadrupleLayerToothCoilWinding {
     /// [`QuadrupleLayerToothCoilWinding`] use the same wire by definition.
     pub fn wire(&self) -> &dyn Wire {
         &*self.wire
+    }
+
+    /// Sets a new [`Wire`] for all coils of `self` and returns the old one.
+    pub fn set_wire(&mut self, wire: Arc<dyn Wire>) -> Arc<dyn Wire> {
+        let old = std::mem::replace(&mut self.wire, wire.clone());
+        for coil in self.coils.iter_coils_mut() {
+            coil.set_wire(wire.clone());
+        }
+        old
     }
 
     /// Returns the [`WindingTableConstructor`] used to create the
