@@ -2234,8 +2234,8 @@ pub trait Winding: Sync + Send + std::any::Any + DynClone + 'static {
     /// )
     /// .expect("valid_geometry");
     /// let wire = StrandedWire::new(vec![
-    ///     WireGroup::new(Arc::new(wire_1), 2.try_into().expect("not zero")),
-    ///     WireGroup::new(Arc::new(wire_2), 3.try_into().expect("not zero")),
+    ///     WireGroup::new(wire_1, 2.try_into().expect("not zero")),
+    ///     WireGroup::new(wire_2, 3.try_into().expect("not zero")),
     /// ]).expect("not empty");
     ///
     /// // Define the winding using the full constructor

@@ -411,8 +411,8 @@ mod stem_core_tests {
         .unwrap();
 
         let strand_list = vec![
-            WireGroup::new(Arc::new(wire_1), 2.try_into().unwrap()),
-            WireGroup::new(Arc::new(wire_2), 3.try_into().unwrap()),
+            WireGroup::new(wire_1, 2.try_into().unwrap()),
+            WireGroup::new(wire_2, 3.try_into().unwrap()),
         ];
         let wire = StrandedWire::new(strand_list).unwrap();
         let winding: DistributedWinding = DistributedBuilder {
