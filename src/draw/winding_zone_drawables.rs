@@ -677,7 +677,7 @@ fn arrow_diameters<I: Iterator<Item = Contour>>(contours: I, relative_diameter: 
                 Err(_) => continue,
             };
 
-        let intersections_horizontal: Vec<_> = contour.intersections_par(&horizontal_line);
+        let intersections_horizontal: Vec<_> = contour.intersections(&horizontal_line);
         let width =
             (intersections_horizontal[0].point[0] - intersections_horizontal[1].point[0]).abs();
 
@@ -688,7 +688,7 @@ fn arrow_diameters<I: Iterator<Item = Contour>>(contours: I, relative_diameter: 
                 Err(_) => continue,
             };
 
-        let intersections_vertical: Vec<_> = contour.intersections_par(&vertical_line);
+        let intersections_vertical: Vec<_> = contour.intersections(&vertical_line);
         let heigth =
             (intersections_vertical[0].point[1] - intersections_vertical[1].point[1]).abs();
 
