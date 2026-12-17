@@ -1,3 +1,6 @@
+![][stem_logo.svg]
+
+
 stem_winding
 ============
 
@@ -25,9 +28,11 @@ modify the components. -->
 [![Documentation](https://docs.rs/stem_winding/badge.svg)](https://docs.rs/stem_winding)
 [![CI](https://github.com/StefanMathis/stem_winding/actions/workflows/ci.yml/badge.svg)](https://github.com/StefanMathis/stem_winding/actions/workflows/ci.yml)
 
-Winding definition for stem – a Simulation Toolbox for Electric Motors. The
+Winding definition for stem – a Simulation Toolbox for Electric Machines. The
 [stem book] provides a comprehensive
 guide to the framework, while this crate's documentation describes its API.
 
 The full API documentation is available at <https://docs.rs/stem_winding/{{VERSION}}/stem_winding>.
 
+
+[stem_logo.svg]: https://raw.githubusercontent.com/StefanMathis/stem_material/refs/heads/main/docs/img/stem_logo.svg

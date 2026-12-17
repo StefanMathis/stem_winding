@@ -1,4 +1,6 @@
 /*!
+![stem][stem_logo.svg]
+
 [`Winding`]: crate::winding::Winding
 [`Winding::zone_drawables`]: crate::winding::Winding::zone_drawables
 [`Winding::coil_drawables`]: crate::winding::Winding::coil_drawables
@@ -12,12 +14,13 @@
 [`WindingTable`]: crate::winding_table::WindingTable
 [`Connection`]: crate::winding::Connection
 
-Winding definition for stem – a Simulation Toolbox for Electric Motors. The
+Winding definition for stem – a Simulation Toolbox for Electric Machines. The
 [stem book] provides a comprehensive guide to the framework, while this crate's
 documentation describes its API.
  */
 #![cfg_attr(feature = "doc-images",
 cfg_attr(all(),
+doc = ::embed_doc_image::embed_image!("stem_logo.svg", "docs/img/stem_logo.svg"),
 doc = ::embed_doc_image::embed_image!("phd_stator.svg", "docs/img/phd_stator.svg"),
 doc = ::embed_doc_image::embed_image!("table_tooth_coil_winding.svg", "docs/img/table_tooth_coil_winding.svg"),
 doc = ::embed_doc_image::embed_image!("coils_tooth_coil_winding.svg", "docs/img/coils_tooth_coil_winding.svg"),
